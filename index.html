@@ -237,6 +237,7 @@ fieldset.compra legend{color:var(--s-pecas)}
 .nav-in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;height:72px}
 .nav button{background:none;border:0;color:var(--bar-muted);display:grid;justify-items:center;gap:3px;font-size:12px;padding:10px 0}
 .nav button[aria-current="page"]{color:var(--accent)}
+.nav .plus[aria-current="page"]{color:var(--accent-ink)}
 .nav .plus{align-self:center;justify-self:center;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:5px solid var(--bar);margin-top:-30px;padding:0;display:grid;place-items:center}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:40;max-width:calc(100% - 32px)}
 .confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--p-urg-bg);border-radius:12px;padding:10px 12px;color:var(--p-urg);font-weight:600}
@@ -284,7 +285,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </body>
 </html>
-<script src="config.js?v=15"></script>
+<script src="config.js?v=16"></script>
 </body>
 </html>
 <script>
@@ -374,7 +375,7 @@ function go(v, id){
   render(); window.scrollTo(0,0);
 }
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
-function blank(){ const now=new Date().toISOString(); return {numero:"",patrimonio:"",abertura:now,recebimento:now,setor:"",localizacao:"",solicitante:"",ramal:"",peca_necessaria:"",pedido_compra:"",previsao_peca:"",pecas_desde:"",espera_pecas_seg:0,equipamento:"",descricao:"",prioridade:"media",status:"manutencao",diagnostico:"",servico:"",pecas:"",conclusao:""}; }
+function blank(){ const now=new Date().toISOString(); return {_recAuto:true,_abAuto:true,numero:"",patrimonio:"",abertura:now,recebimento:now,setor:"",localizacao:"",solicitante:"",ramal:"",peca_necessaria:"",pedido_compra:"",previsao_peca:"",pecas_desde:"",espera_pecas_seg:0,equipamento:"",descricao:"",prioridade:"media",status:"manutencao",diagnostico:"",servico:"",pecas:"",conclusao:""}; }
 
 /* ---------- telas ---------- */
 function vLogin(){
@@ -518,7 +519,7 @@ function vForm(){
     ${t("servico","Serviço realizado")}
     ${f("pecas","Peças utilizadas",0,"text",'placeholder="Ex.: sensor SpO2, bateria 12V"')}
     ${f("conclusao","Data de conclusão",0,"datetime-local")}
-    <div class="field"><label>Tempo de atendimento${o.status==="pecas"?" (parado na compra)":""}</label><div class="elapsed" id="el">${dur(tecnico(o))}</div>${esperaPeca(o)>0?`<div class="hint">Tempo de compra: ${durC(esperaPeca(o))} · total ${durC(elapsed(o))}</div>`:""}</div>
+    <div class="field"><label>Tempo de atendimento${o.status==="pecas"?" (parado na compra)":""}</label><div class="elapsed" id="el"${!ed&&o._recAuto?' style="font-family:inherit;font-size:15px;font-weight:500;color:var(--muted)"':""}>${!ed&&o._recAuto?"Começa a contar quando você cadastrar a OS":dur(tecnico(o))}</div>${esperaPeca(o)>0?`<div class="hint">Tempo de compra: ${durC(esperaPeca(o))} · total ${durC(elapsed(o))}</div>`:""}</div>
   </fieldset>
   ${o.status==="pecas"?(()=>{ if(!o._itens){ o._itens=itensPeca(o.peca_necessaria); } if(!o._itens.length) o._itens=[{q:"1",d:""}];
     return `<fieldset class="compra"><legend><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></svg> Compra de peças</legend>
@@ -823,7 +824,7 @@ function bind(){
       const ant=ordens.filter(x=>x.ramal&&String(x.setor||"").trim().toLowerCase()===st).sort((a,b)=>(lc&&String(b.localizacao||"").trim().toLowerCase()===lc)-(lc&&String(a.localizacao||"").trim().toLowerCase()===lc)||new Date(b.abertura||0)-new Date(a.abertura||0))[0];
       if(ant){ r.value=ant.ramal; draft.ramal=ant.ramal; } };
     ["f-setor","f-localizacao"].forEach(id=>document.getElementById(id)?.addEventListener("change",sugereRamal));
-    form.querySelectorAll("input,textarea").forEach(el=>{ el.oninput=el.onchange=()=>{draft[el.name]=el.type==="datetime-local"?fromLocalInput(el.value):el.value; const e=document.getElementById("el"); if(e) e.textContent=dur(tecnico(draft)); okOld=false;}; });
+    form.querySelectorAll("input,textarea").forEach(el=>{ el.oninput=el.onchange=()=>{draft[el.name]=el.type==="datetime-local"?fromLocalInput(el.value):el.value; if(el.name==="recebimento") draft._recAuto=false; if(el.name==="abertura") draft._abAuto=false; if(view==="nova"&&draft._recAuto) return; const e=document.getElementById("el"); if(e) e.textContent=dur(tecnico(draft)); okOld=false;}; });
     form.querySelectorAll("[data-pq],[data-pd]").forEach(el=>el.oninput=()=>{ const k=+(el.dataset.pq??el.dataset.pd); draft._itens[k][el.dataset.pq!=null?"q":"d"]=el.value; draft.peca_necessaria=txtPecas(draft._itens); });
     form.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{ draft._itens.splice(+b.dataset.pdel,1); draft.peca_necessaria=txtPecas(draft._itens); render(); });
     const padd=document.getElementById("padd"); if(padd) padd.onclick=()=>{ draft._itens.push({q:"1",d:""}); render(); const l=app.querySelectorAll(".pd"); l[l.length-1]?.focus(); };
@@ -845,7 +846,8 @@ function bind(){
       if(draft.status==="pecas"&&!String(draft.peca_necessaria||"").trim()){ err.hidden=false; err.textContent="Informe pelo menos uma peça para enviar a OS para compras."; app.querySelector(".pd")?.focus(); return; }
       const dup=ordens.find(x=>x.numero.trim()===draft.numero.trim()&&x.id!==editId);
       if(dup){ err.hidden=false; err.textContent="Já existe uma OS com o número "+draft.numero+"."; return; }
-      const {_ocr, _texto, _itens, ...clean}=draft; const now=new Date().toISOString();
+      const {_ocr, _texto, _itens, _recAuto, _abAuto, ...clean}=draft; const now=new Date().toISOString();
+      if(!editId){ if(_recAuto) clean.recebimento=now; if(_abAuto) clean.abertura=now; }
       const o={...clean}; transicaoPeca(editId?ordens.find(x=>x.id===editId):null,o);
       try{ const era=editId; const falt=await saveOS(o); if(falt.length) toast("OS salva. Para guardar também "+(falt.some(c=>/peca|pedido|espera/.test(c))?"a compra de peças":"os campos novos")+", rode o alertas.sql no Supabase.",7000); else toast(era?"OS atualizada":"OS cadastrada"); if(era) go("ver",era); else go("ordens"); }
       catch(x){ err.hidden=false; err.textContent=x?.code==="23505"?"Já existe uma OS com o número "+draft.numero+".":(x?.code==="PGRST204"||/solicitante|ramal|peca_|pedido_|espera_|pecas_desde/.test(x?.message||""))?"Faltam campos novos no banco: rode de novo o alertas.sql no Supabase (SQL Editor).":"Não foi possível salvar. Verifique a internet e tente de novo."; }
@@ -879,7 +881,7 @@ function extrair(txt){
   d.equipamento=pick(/equipamento\s*[:\-]\s*(.+)/i);
   d.descricao=pick(/(?:defeito|problema|descri[cç][aã]o|ocorr[eê]ncia)[^:]*[:\-]\s*(.+)/i);
   const dt=txt.match(/(\d{2})\/(\d{2})\/(\d{2,4})(?:\s+(\d{1,2})[:h](\d{2}))?/);
-  if(dt){ const y=dt[3].length===2?"20"+dt[3]:dt[3]; const x=new Date(+y,+dt[2]-1,+dt[1],+(dt[4]||8),+(dt[5]||0)); if(!isNaN(x)) d.abertura=x.toISOString(); }
+  if(dt){ const y=dt[3].length===2?"20"+dt[3]:dt[3]; const x=new Date(+y,+dt[2]-1,+dt[1],+(dt[4]||8),+(dt[5]||0)); if(!isNaN(x)){ d.abertura=x.toISOString(); d._abAuto=false; } }
   if(/urgente/i.test(txt)) d.prioridade="urgente";
   if(!d.descricao) d.descricao="";
   d.diagnostico=""; d._ocr=true; d._texto=txt.trim();
