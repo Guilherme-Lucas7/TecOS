@@ -262,6 +262,111 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 .gl-rodape{display:flex;justify-content:center;align-items:center;gap:10px;margin:44px 0 0;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .gl-rodape svg{height:34px;width:auto;color:var(--fg);margin:-6px 0}
 @media print{.gl-rodape{display:none}}
+
+/* ===== Visual 2.0: gradiente de fundo, vidro fosco, brilhos, pílulas, navegação com indicador ===== */
+:root{
+  --bg-grad:linear-gradient(165deg,#eef3f6 0%,#f5f7f9 45%,#eef1f6 100%);
+  --glass:rgba(255,255,255,.72); --glass-line:rgba(18,26,43,.09); --glass-hi:rgba(255,255,255,.9);
+  --bar-glass:rgba(27,33,51,.88);
+  --glow-green:0 10px 30px -6px rgba(79,183,132,.55);
+  --glow-red:0 0 0 1px rgba(196,48,63,.25),0 10px 28px -10px rgba(196,48,63,.45);
+  --shadow-card:0 1px 2px rgba(18,26,43,.04),0 8px 24px -12px rgba(18,26,43,.12);
+  --sk:rgba(18,26,43,.07); --sk-hi:rgba(18,26,43,.13);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg-grad:radial-gradient(120% 70% at 85% -10%,rgba(38,92,104,.30) 0%,transparent 60%),linear-gradient(170deg,#0c1a24 0%,#0a121d 40%,#070a12 100%);
+  --glass:rgba(255,255,255,.035); --glass-line:rgba(255,255,255,.08); --glass-hi:rgba(255,255,255,.06);
+  --bar-glass:rgba(8,12,20,.72);
+  --glow-green:0 12px 34px -6px rgba(79,183,132,.55),0 0 0 1px rgba(79,183,132,.35);
+  --glow-red:0 0 0 1px rgba(255,122,134,.30),0 12px 32px -12px rgba(255,90,110,.45);
+  --shadow-card:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.8);
+  --line:rgba(255,255,255,.08); --sk:rgba(255,255,255,.05); --sk-hi:rgba(255,255,255,.10);}}
+:root[data-theme="dark"]{
+  --bg-grad:radial-gradient(120% 70% at 85% -10%,rgba(38,92,104,.30) 0%,transparent 60%),linear-gradient(170deg,#0c1a24 0%,#0a121d 40%,#070a12 100%);
+  --glass:rgba(255,255,255,.035); --glass-line:rgba(255,255,255,.08); --glass-hi:rgba(255,255,255,.06);
+  --bar-glass:rgba(8,12,20,.72);
+  --glow-green:0 12px 34px -6px rgba(79,183,132,.55),0 0 0 1px rgba(79,183,132,.35);
+  --glow-red:0 0 0 1px rgba(255,122,134,.30),0 12px 32px -12px rgba(255,90,110,.45);
+  --shadow-card:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.8);
+  --line:rgba(255,255,255,.08); --sk:rgba(255,255,255,.05); --sk-hi:rgba(255,255,255,.10)}
+
+html{background:var(--bg)}
+body{background:transparent;font-weight:400}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg-grad);pointer-events:none}
+
+/* vidro fosco */
+.panel,.tile,.card,fieldset,.chip,.search,.note,.empty,.drop label:not(.dark),.btn:not(.pri):not(.danger),.gitem-wrap{
+  background:var(--glass);border-color:var(--glass-line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.panel,.tile,.card,fieldset{box-shadow:var(--shadow-card)}
+.field input,.field textarea,.field select,.pitem input,.topico code{background:var(--glass-hi);border-color:var(--glass-line)}
+.chip[aria-pressed="true"]{background:var(--chip-on);border-color:var(--chip-on)}
+.card,.tile,.panel{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+button.card:active,button.tile:active,button.panel:active{transform:scale(.985)}
+
+/* tipografia mais leve e hierarquia nas métricas */
+h1{font-weight:600;letter-spacing:-.025em}
+h2{font-weight:600}
+.brand{font-weight:700}
+.card .eq{font-weight:600}
+.tile .k{font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--muted);opacity:.85}
+.tile .v{font-size:40px;font-weight:700;letter-spacing:-.035em;margin-top:6px}
+.tile .v.sm{font-size:26px;font-weight:600}
+.cp b{font-weight:700}
+.elapsed{font-weight:500}
+
+/* pílulas de status: fundo translúcido da própria cor */
+.pill{background:color-mix(in srgb,currentColor 14%,transparent)!important;border:1px solid color-mix(in srgb,currentColor 30%,transparent);
+  padding:4px 11px;font-weight:600;letter-spacing:.05em}
+.pill .sd{display:none}
+.timer{background:var(--glass);border-color:var(--glass-line)}
+.timer.old{background:color-mix(in srgb,var(--p-urg) 14%,transparent);border-color:color-mix(in srgb,var(--p-urg) 40%,transparent)}
+.timer.pausa{background:color-mix(in srgb,var(--s-pecas) 12%,transparent);border-color:color-mix(in srgb,var(--s-pecas) 40%,transparent)}
+
+/* brilhos direcionados */
+.btn.pri{box-shadow:var(--glow-green)}
+.card.urg{border-color:color-mix(in srgb,var(--p-urg) 40%,transparent);box-shadow:var(--glow-red)}
+.atraso{background:color-mix(in srgb,var(--p-urg) 12%,transparent);border-color:color-mix(in srgb,var(--p-urg) 45%,transparent);box-shadow:var(--glow-red)}
+.compras-p{border-color:color-mix(in srgb,var(--s-pecas) 45%,transparent);box-shadow:0 12px 32px -16px color-mix(in srgb,var(--s-pecas) 60%,transparent)}
+
+/* barra superior de vidro */
+.top{background:var(--bar-glass);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid rgba(255,255,255,.06)}
+.logo{box-shadow:0 6px 18px -6px rgba(79,183,132,.6)}
+
+/* navegação inferior: vidro, pílula deslizante na aba ativa, + elevado */
+.nav{background:var(--bar-glass);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-top:1px solid rgba(255,255,255,.06)}
+.nav-in{position:relative}
+.nav button{position:relative;z-index:1;transition:color .2s ease}
+.nav-ind{position:absolute;z-index:0;top:8px;left:0;width:60px;height:34px;border-radius:999px;background:rgba(79,183,132,.16);
+  box-shadow:inset 0 0 0 1px rgba(79,183,132,.25);transition:transform .32s cubic-bezier(.3,.7,.2,1),opacity .2s ease;opacity:0;pointer-events:none}
+.nav-ind.on{opacity:1}
+.nav .plus{border-color:transparent;box-shadow:0 14px 34px -6px rgba(79,183,132,.65),0 6px 14px rgba(0,0,0,.35),0 0 0 6px var(--bar-glass);
+  transition:transform .18s ease,box-shadow .18s ease}
+.nav .plus:active{transform:scale(.94)}
+
+/* transição entre telas */
+@keyframes telaEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main.vin{animation:telaEntra .26s cubic-bezier(.2,.7,.2,1)}
+.zoom{animation:telaEntra .22s ease}
+
+/* esqueleto de carregamento */
+@keyframes brilho{from{background-position:-200% 0}to{background-position:200% 0}}
+.sk{border-radius:10px;background:linear-gradient(90deg,var(--sk) 25%,var(--sk-hi) 50%,var(--sk) 75%);background-size:200% 100%;animation:brilho 1.3s linear infinite}
+.sk-card{display:grid;gap:10px;padding:16px;border-radius:16px;border:1px solid var(--glass-line);background:var(--glass)}
+
+/* gráficos interativos */
+.hit{cursor:pointer}
+.hit .guide{opacity:0;transition:opacity .15s ease}
+.hit.on .guide{opacity:1}
+.hit.on circle{r:5}
+.seg-d{transition:opacity .15s ease,transform .15s ease;transform-origin:75px 75px;cursor:pointer}
+.donut-on .seg-d{opacity:.45}
+.donut-on .seg-d.on{opacity:1;transform:scale(1.04)}
+.barh.on path{filter:brightness(1.25)}
+.tip{position:fixed;z-index:60;pointer-events:none;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.35;white-space:nowrap;
+  background:rgba(14,19,30,.92);color:#eef1f5;border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 10px 28px rgba(0,0,0,.35);transform:translate(-50%,calc(-100% - 10px));animation:telaEntra .15s ease}
+.tip b{font-weight:600}
+@media (prefers-reduced-motion:reduce){main.vin,.zoom,.tip,.sk{animation:none}}
 </style>
 </head>
 <body>
@@ -274,7 +379,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 
 <main id="app"></main>
 
-<nav class="nav" aria-label="Navegação"><div class="nav-in">
+<nav class="nav" aria-label="Navegação"><div class="nav-in"><span class="nav-ind" aria-hidden="true"></span>
   <button data-go="dashboard"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Painel</button>
   <button data-go="ordens"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2h6v4H9zM9 11h6M9 15h6"/></svg>Ordens</button>
   <button class="plus" data-go="nova" aria-label="Cadastrar OS"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -285,7 +390,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 </body>
 </html>
-<script src="config.js?v=16"></script>
+<script src="config.js?v=17"></script>
 </body>
 </html>
 <script>
@@ -372,9 +477,33 @@ function go(v, id){
   if(v==="editar"){ editId=id; const o=ordens.find(x=>x.id===id); draft=o?{...o}:blank(); }
   if(v==="ver") verId=id;
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current", b.dataset.go===(["editar","ver"].includes(v)?"ordens":v)?"page":"false"));
-  render(); window.scrollTo(0,0);
+  render(); window.scrollTo(0,0); escondeTip();
+  app.classList.remove("vin"); void app.offsetWidth; app.classList.add("vin");
+  moveInd();
 }
+function moveInd(){
+  const ind=document.querySelector(".nav-ind"); if(!ind) return;
+  const b=document.querySelector('.nav button[aria-current="page"]:not(.plus)');
+  if(!b){ ind.classList.remove("on"); return; }
+  const r=b.getBoundingClientRect(), p=b.parentElement.getBoundingClientRect();
+  ind.style.transform=`translateX(${r.left-p.left+(r.width-60)/2}px)`; ind.classList.add("on");
+}
+window.addEventListener("resize",()=>moveInd());
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- dica (tooltip) dos gráficos ---------- */
+let tipEl=null, tipAlvo=null;
+function escondeTip(){ tipEl?.remove(); tipEl=null; if(tipAlvo){ tipAlvo.classList.remove("on"); tipAlvo.closest("svg")?.classList.remove("donut-on"); } tipAlvo=null; }
+function mostraTip(alvo){
+  if(tipAlvo===alvo) return; escondeTip(); tipAlvo=alvo; alvo.classList.add("on");
+  if(alvo.classList.contains("seg-d")) alvo.closest("svg")?.classList.add("donut-on");
+  tipEl=document.createElement("div"); tipEl.className="tip"; tipEl.innerHTML=alvo.dataset.tip; document.body.append(tipEl);
+  const r=(alvo.querySelector(".anc")||alvo).getBoundingClientRect(), w=tipEl.offsetWidth/2+8;
+  tipEl.style.left=Math.min(innerWidth-w,Math.max(w,r.left+r.width/2))+"px"; tipEl.style.top=Math.max(tipEl.offsetHeight+16,r.top)+"px";
+}
+document.addEventListener("click",e=>{ const a=e.target.closest?.("[data-tip]"); if(a){ e.stopPropagation(); mostraTip(a); } else escondeTip(); },true);
+document.addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; const a=e.target.closest?.("[data-tip]"); if(a) mostraTip(a); else if(tipAlvo&&!e.target.closest?.(".tip")) escondeTip(); });
+window.addEventListener("scroll",()=>escondeTip(),{passive:true});
 function blank(){ const now=new Date().toISOString(); return {_recAuto:true,_abAuto:true,numero:"",patrimonio:"",abertura:now,recebimento:now,setor:"",localizacao:"",solicitante:"",ramal:"",peca_necessaria:"",pedido_compra:"",previsao_peca:"",pecas_desde:"",espera_pecas_seg:0,equipamento:"",descricao:"",prioridade:"media",status:"manutencao",diagnostico:"",servico:"",pecas:"",conclusao:""}; }
 
 /* ---------- telas ---------- */
@@ -389,6 +518,9 @@ function vLogin(){
   </form>`;
 }
 function avisoBanco(){ return bancoVelho.length?`<div class="confirm" style="display:block"><b>O banco de dados está desatualizado.</b> As peças da compra ${bancoVelho.some(c=>/solicitante|ramal/.test(c))?"e outros campos ":""}não ficam salvas até você rodar o <b>alertas.sql</b> no Supabase (SQL Editor → New query → colar → Run).<br><small>Faltam: ${bancoVelho.join(", ")}</small></div>`:""; }
+function skel(n,tiles){ const c=()=>`<div class="sk-card"><div class="sk" style="height:12px;width:30%"></div><div class="sk" style="height:18px;width:70%"></div><div class="sk" style="height:12px;width:90%"></div><div class="sk" style="height:12px;width:55%"></div></div>`;
+  const t=()=>`<div class="sk-card"><div class="sk" style="height:10px;width:50%"></div><div class="sk" style="height:34px;width:40%"></div></div>`;
+  return (tiles?`<div class="tiles">${t()+t()+t()+t()}</div>`:"")+`<div class="stack">${Array.from({length:n},c).join("")}</div>`; }
 function render(){
   document.querySelector(".nav").hidden=!session;
   if(!session){ app.innerHTML=vLogin()+ASSINATURA; bindLogin(); return; }
@@ -407,7 +539,7 @@ function vDash(){
   ${avisoBanco()}
   <div class="row"><button class="btn" id="exp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Exportar planilha</button>
   <button class="btn pri" data-go="nova">+ Cadastrar OS</button></div>
-  ${!ready?`<div class="empty">Carregando ordens…</div>`:!ordens.length?`<div class="empty"><b>Nenhuma OS cadastrada ainda.</b><br>Toque em <b>+</b> para abrir a primeira ordem de serviço, ou em <b>Digitalizar</b> para ler uma OS em papel.</div>`:`
+  ${!ready?skel(2,true):!ordens.length?`<div class="empty"><b>Nenhuma OS cadastrada ainda.</b><br>Toque em <b>+</b> para abrir a primeira ordem de serviço, ou em <b>Digitalizar</b> para ler uma OS em papel.</div>`:`
   ${(()=>{const n=ordens.filter(atrasada).length; return n?`<button class="atraso" data-filter="atrasadas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg><span><b>${n} OS atrasada${n>1?"s":""}</b><br><small>Passaram do prazo da prioridade sem ser finalizadas</small></span><span class="go">Ver →</span></button>`:""})()}
   <div class="tiles">
     ${tile("todas","Total de OS",ordens.length)}
@@ -431,16 +563,17 @@ function vDash(){
 function topEquip(all){
   const m={}; ordens.forEach(o=>{const k=(o.equipamento||"Sem nome").trim(); m[k]=(m[k]||0)+1;});
   const arr=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,all?999:8); const max=arr[0]?.[1]||1;
-  return `<div class="bars">${arr.map(([n,v])=>`<div class="barrow"><span title="${esc(n)}">${esc(n)}</span><div class="bartrack"><div class="barfill" style="width:${v/max*100}%"></div></div><b>${v}</b></div>`).join("")}</div>`;
+  return `<div class="bars">${arr.map(([n,v])=>`<div class="barrow hit" data-tip="<b>${esc(n)}</b><br>${v} OS"><span>${esc(n)}</span><div class="bartrack"><div class="barfill" style="width:${v/max*100}%"></div></div><b>${v}</b></div>`).join("")}</div>`;
 }
 function donut(big){
-  const tot=ordens.length; let a=-Math.PI/2; const R=60,r=40,cx=75,cy=75;
+  const tot=ordens.length; let a=-Math.PI/2; const R=62,r=48,cx=75,cy=75;
   const segs=STATUS.map(s=>{const v=ordens.filter(o=>o.status===s.k).length; if(!v) return ""; const ang=v/tot*Math.PI*2;
-    if(v===tot) return `<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${s.c}" stroke-width="${R-r}"/>`;
+    const tip=`<b>${s.n}</b><br>${v} OS · ${Math.round(v/tot*100)}%`;
+    if(v===tot) return `<circle class="seg-d" data-tip="${tip}" cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${s.c}" stroke-width="${R-r}"/>`;
     const a2=a+ang-0.03, L=ang>Math.PI?1:0;
     const p=(rad,t)=>[cx+rad*Math.cos(t),cy+rad*Math.sin(t)];
     const [x1,y1]=p(R,a),[x2,y2]=p(R,a2),[x3,y3]=p(r,a2),[x4,y4]=p(r,a);
-    const d=`M${x1} ${y1}A${R} ${R} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${L} 0 ${x4} ${y4}Z`; a+=ang; return `<path d="${d}" fill="${s.c}"/>`;}).join("");
+    const d=`M${x1} ${y1}A${R} ${R} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${L} 0 ${x4} ${y4}Z`; a+=ang; return `<path class="seg-d" data-tip="${tip}" d="${d}" fill="${s.c}"/>`;}).join("");
   return `<div class="donutwrap"><svg class="chart" viewBox="0 0 150 150" role="img" aria-label="Distribuição por status">${segs}<text x="75" y="72" text-anchor="middle" style="font-size:24px;font-weight:800;fill:var(--fg)">${tot}</text><text x="75" y="90" text-anchor="middle">OS</text></svg>
   <div class="stack" style="gap:8px">${STATUS.map(s=>{const v=ordens.filter(o=>o.status===s.k).length;return `<div class="lg"><span class="sd" style="background:${s.c}"></span><span class="lgn">${s.n}</span><b>${v}${big&&tot?` <span style="color:var(--muted);font-weight:500">(${Math.round(v/tot*100)}%)</span>`:""}</b></div>`}).join("")}</div></div>`;
 }
@@ -453,12 +586,13 @@ function lineChart(big){
   const W=340,H=big?240:180,L=28,R=20,T=12,B=28, iw=W-L-R, ih=H-T-B;
   const X=i=>L+i*iw/11, Y=v=>T+ih-v/top*ih;
   const nm=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
-  const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${months.map((m,i)=>X(i)+","+Y(m[k])).join(" ")}"/>`+months.map((m,i)=>`<circle cx="${X(i)}" cy="${Y(m[k])}" r="${i===11?4:2.5}" fill="${c}"/>`).join("");
+  const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" points="${months.map((m,i)=>X(i)+","+Y(m[k])).join(" ")}"/>`+months.map((m,i)=>`<circle cx="${X(i)}" cy="${Y(m[k])}" r="${i===11?3.5:2}" fill="${c}"/>`).join("");
+  const hits=months.map((m,i)=>`<g class="hit" data-tip="<b>${nm[m.m]}/${m.y}</b><br>Recebidas: ${m.rec}<br>Concluídas: ${m.con}<br>Para compra: ${m.ped}"><line class="guide anc" x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${T+ih}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${X(i)}" cy="${Y(m.rec)}" r="0" fill="var(--fg)"/><circle cx="${X(i)}" cy="${Y(m.con)}" r="0" fill="var(--accent)"/><rect x="${X(i)-iw/22}" y="${T}" width="${iw/11}" height="${ih}" fill="#000" fill-opacity="0"/></g>`).join("");
   let g=""; for(let v=0;v<=top;v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
   const lbl=months.map((m,i)=>i%2===1||i===11?`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${nm[m.m]}/${String(m.y).slice(2)}</text>`:"").join("");
-  const bw=Math.min(14,iw/11*.55), ped=months.map((m,i)=>m.ped?`<g><title>${nm[m.m]}/${m.y}: ${m.ped} OS enviada${m.ped>1?"s":""} para compra</title><path d="M${X(i)-bw/2} ${T+ih}V${Y(m.ped)+3}a3 3 0 0 1 3-3h${bw-6}a3 3 0 0 1 3 3V${T+ih}Z" fill="var(--s-pecas)" opacity=".55"/></g>`:"").join("");
+  const bw=Math.min(14,iw/11*.55), ped=months.map((m,i)=>m.ped?`<g><path d="M${X(i)-bw/2} ${T+ih}V${Y(m.ped)+3}a3 3 0 0 1 3-3h${bw-6}a3 3 0 0 1 3 3V${T+ih}Z" fill="var(--s-pecas)" opacity=".55"/></g>`:"").join("");
   const tab=big?`<div class="mtab"><table><thead><tr><th>Mês</th><th>Recebidas</th><th>Concluídas</th><th>Compra</th></tr></thead><tbody>${months.slice().reverse().map(m=>`<tr><td>${nm[m.m]}/${m.y}</td><td>${m.rec}</td><td>${m.con}</td><td>${m.ped}</td></tr>`).join("")}</tbody></table></div>`:"";
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="OS recebidas, concluídas e enviadas para compra por mês">${g}${ped}${line("rec","var(--fg)")}${line("con","var(--accent)")}${lbl}</svg>
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="OS recebidas, concluídas e enviadas para compra por mês">${g}${ped}${line("rec","var(--fg)")}${line("con","var(--accent)")}${lbl}${hits}</svg>
   <div class="legend" style="margin-top:8px"><span><span class="sd" style="background:var(--fg)"></span>Recebidas</span><span><span class="sd" style="background:var(--accent)"></span>Concluídas</span><span><span class="sd" style="background:var(--s-pecas);border-radius:3px"></span>Enviadas para compra</span></div>${tab}`;
 }
 
@@ -469,7 +603,7 @@ function filtered(){
     .sort((a,b)=>{const open=x=>x.status==="concluida"?1:0; return open(a)-open(b)||new Date(b.abertura||0)-new Date(a.abertura||0);});
 }
 function card(o){
-  return `<button class="card" data-open="${esc(o.id)}">
+  return `<button class="card${o.status!=="concluida"&&(o.prioridade==="urgente"||atrasada(o))?" urg":""}" data-open="${esc(o.id)}">
     <div class="t"><span class="num">${esc(o.numero||"s/ nº")}</span>${pill(S[o.status])}</div>
     <div class="eq">${esc(o.equipamento||"Equipamento não informado")}</div>
     ${o.descricao?`<div class="ds">${esc(o.descricao)}</div>`:""}
@@ -488,7 +622,7 @@ function vList(){
   <div class="chips">${chip("status","todas","Todas")}${chip("status","atrasadas","Atrasadas")}${STATUS.map(s=>chip("status",s.k,s.n)).join("")}</div>
   <div class="chips">${chip("prio","todas","Qualquer prioridade")}${PRIO.map(p=>chip("prio",p.k,p.n)).join("")}</div>
   <div class="lead" style="margin:0">${list.length} OS encontrada(s)</div>
-  ${!ready?`<div class="empty">Carregando ordens…</div>`:list.length?list.map(card).join(""):`<div class="empty">${ordens.length?"Nenhuma OS com esses filtros.":"Nenhuma OS cadastrada ainda. Toque em <b>+</b> para abrir a primeira."}</div>`}
+  ${!ready?skel(4):list.length?list.map(card).join(""):`<div class="empty">${ordens.length?"Nenhuma OS com esses filtros.":"Nenhuma OS cadastrada ainda. Toque em <b>+</b> para abrir a primeira."}</div>`}
   </div>`;
 }
 
@@ -557,7 +691,7 @@ function durC(ms){ if(!(ms>0)) return "—"; const m=Math.round(ms/6e4), d=Math.
 function mediana(a){ if(!a.length) return 0; const b=a.slice().sort((x,y)=>x-y), k=b.length>>1; return b.length%2?b[k]:(b[k-1]+b[k])/2; }
 function hbars(rows,{max,prazo,cor}={}){
   const mx=max||Math.max(1,...rows.map(r=>Math.max(r.v,r.pz||0)));
-  return `<div class="hb">${rows.map(r=>`<div class="hbrow" title="${esc(r.n)}: ${esc(r.tip||"")}"><span class="n">${esc(r.n)}</span><div class="bartrack"><div class="barfill${r.late?" late":""}" style="width:${Math.max(2,r.v/mx*100)}%${cor&&!r.late?";background:"+cor:""}"></div>${r.pz?`<span class="prazo" style="left:calc(${Math.min(100,r.pz/mx*100)}% - 1px)"></span>`:""}</div><span class="val">${r.lbl}</span></div>`).join("")}</div>`;
+  return `<div class="hb">${rows.map(r=>`<div class="hbrow hit" data-tip="<b>${esc(r.n)}</b><br>${esc(r.tip||"")}"><span class="n">${esc(r.n)}</span><div class="bartrack"><div class="barfill${r.late?" late":""}" style="width:${Math.max(2,r.v/mx*100)}%${cor&&!r.late?";background:"+cor:""}"></div>${r.pz?`<span class="prazo" style="left:calc(${Math.min(100,r.pz/mx*100)}% - 1px)"></span>`:""}</div><span class="val">${r.lbl}</span></div>`).join("")}</div>`;
 }
 function barrasMes(itens,{pz=0,cor="var(--accent)",rot="Média"}={}){
   const nm=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"], now=new Date(), meses=[];
@@ -568,7 +702,7 @@ function barrasMes(itens,{pz=0,cor="var(--accent)",rot="Média"}={}){
   const Y=v=>T+ih-v/top*ih, bw=iw/12;
   let g=""; for(let v=0;v<=top;v+=step*864e5) g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v/864e5}d</text>`;
   const bars=meses.map((q,i)=>{ if(!q.n) return ""; const a=q.s/q.n, x=L+i*bw+bw*.18, w=bw*.64, y=Y(a);
-    return `<g><title>${nm[q.m]}/${q.y}: média ${durC(a)} em ${q.n} OS</title><path d="M${x} ${T+ih}V${y+3}a3 3 0 0 1 3-3h${w-6}a3 3 0 0 1 3 3V${T+ih}Z" fill="${pz&&a>pz?"var(--p-urg)":cor}"/></g>`; }).join("");
+    return `<g class="hit barh" data-tip="<b>${nm[q.m]}/${q.y}</b><br>${rot}: ${durC(a)}<br>${q.n} OS"><path class="anc" d="M${x} ${T+ih}V${y+3}a3 3 0 0 1 3-3h${w-6}a3 3 0 0 1 3 3V${T+ih}Z" fill="${pz&&a>pz?"var(--p-urg)":cor}"/><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}" fill="#000" fill-opacity="0"/></g>`; }).join("");
   const lbl=meses.map((q,i)=>i%2===1||i===11?`<text x="${L+i*bw+bw/2}" y="${H-8}" text-anchor="middle">${nm[q.m]}/${String(q.y).slice(2)}</text>`:"").join("");
   const pzl=pz?`<line x1="${L}" x2="${W-R}" y1="${Y(pz)}" y2="${Y(pz)}" stroke="var(--p-urg)" stroke-width="1.5"/><text x="${L+4}" y="${Y(pz)-5}" style="fill:var(--p-urg)">prazo ${durC(pz)}</text>`:"";
   const tab=`<div class="mtab"><table><thead><tr><th>Mês</th><th>OS</th><th>${rot}</th></tr></thead><tbody>${meses.slice().reverse().filter(q=>q.n).map(q=>`<tr><td>${nm[q.m]}/${q.y}</td><td>${q.n}</td><td>${durC(q.s/q.n)}</td></tr>`).join("")}</tbody></table></div>`;
@@ -713,7 +847,7 @@ function vCompras(){
       <div class="row"><button class="btn pri" data-chegou="${esc(o.id)}">Peça chegou</button><button class="btn" data-open="${esc(o.id)}">Abrir OS</button></div></div>`; };
   return `<div class="stack">
   <div><div class="eyebrow">Compras</div><h1>Aguardando peça</h1><p class="lead">OS que dependem de compra. O número à direita é o tempo de espera. Quando a peça chegar, toque em <b>Peça chegou</b>: a OS volta para Em manutenção.</p></div>
-  ${!ready?`<div class="empty">Carregando…</div>`:lista.length?lista.map(item).join(""):`<div class="empty"><b>Nenhuma OS aguardando peça.</b><br>Ao avaliar uma OS, marque o status <b>Aguardando peças</b> e informe a peça: ela aparece aqui.</div>`}
+  ${!ready?skel(3):lista.length?lista.map(item).join(""):`<div class="empty"><b>Nenhuma OS aguardando peça.</b><br>Ao avaliar uma OS, marque o status <b>Aguardando peças</b> e informe a peça: ela aparece aqui.</div>`}
   </div>`;
 }
 
